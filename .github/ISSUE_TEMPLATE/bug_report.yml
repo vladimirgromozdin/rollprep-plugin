@@ -1,0 +1,42 @@
+name: Bug report
+description: Tell us about a wrong crop, a missed frame, a slow run or an installation problem.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **A description is enough.** Treat this report as public. Keep photos, logs, file paths and sharing links private.
+        For possible security issues, follow the [security policy](https://github.com/vladimirgromozdin/rollprep-plugin/blob/main/SECURITY.md).
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened, and what did you expect?
+      description: For a crop, mention which edge was wrong and what was left in or cut off.
+      placeholder: "A 6×6 crop included a strip of the neighboring negative on the left. I expected just the square exposure."
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do just before it happened?
+      description: A sentence or two is fine. If you see an error, leave out any private details.
+      placeholder: "I selected 12 scans from one roll, chose Auto and No border, then clicked Crop 12 photos."
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: RollPrep summary (optional)
+      description: In Lightroom Classic open Library → Plug-in Extras → RollPrep Help & Updates. Click inside the summary and press Command+A, then Command+C. Review it before pasting here.
+      render: text
+
+  - type: input
+    id: setup
+    attributes:
+      label: Your setup (optional)
+      description: Mac model or chip, macOS, Lightroom Classic version, film format and holder, if you know them.
+      placeholder: "Apple Silicon, macOS 15, Classic 14, 35mm in a black holder"

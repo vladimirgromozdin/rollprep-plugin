@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Installation help and feedback
+    url: https://github.com/vladimirgromozdin/rollprep-plugin/discussions
+    about: Ask a question, share your workflow or tell us how a new version worked for you.
+  - name: Security and privacy
+    url: https://github.com/vladimirgromozdin/rollprep-plugin/blob/main/SECURITY.md
+    about: Learn how to contact maintainers without disclosing sensitive details in an issue.

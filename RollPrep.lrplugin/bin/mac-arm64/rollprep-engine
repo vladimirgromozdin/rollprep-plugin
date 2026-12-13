@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
+NATIVE="$SCRIPT_DIR/rollprep-engine-native"
+ENGINE="$PLUGIN_DIR/engine_py/rollprep_engine.py"
+
+# Prefer the Rust binary when present; fall back to the Python development
+# engine otherwise. Build the native binary by running
+# `scripts/build_rust_engine.sh` from the repo root.
+if [ -x "$NATIVE" ]; then
+  exec "$NATIVE" "$@"
+fi
+
+if [ ! -f "$ENGINE" ]; then
+  echo "RollPrep engine not found (no native binary, no Python engine at $ENGINE)" >&2
+  exit 127
+fi
+
+exec /usr/bin/python3 "$ENGINE" "$@"

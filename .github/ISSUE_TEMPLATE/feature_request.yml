@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement to preparing film scans in Lightroom Classic.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For questions and general feedback, [start a discussion](https://github.com/vladimirgromozdin/rollprep-plugin/discussions).
+        Describe your workflow in words. Keep photos, logs and private links out of public posts.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+      description: Tell us where you get stuck or what takes too long.
+      placeholder: "I scan 6×6 and 6×7 together. I want to find ambiguous frames before I convert the roll."
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help? (optional)
+      description: An example or your current workaround is useful.
