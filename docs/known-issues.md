@@ -2,21 +2,20 @@
 
 ## Scans and crops
 
-- Give RollPrep one image per photo. It can't split a strip or a contact sheet. Use an explicit format for panoramas. Two half-frames in one scan stay together.
-- Film with a faint boundary, a bowed edge or an incomplete frame may need a manual crop. A locked square can trim part of the picture if the holder covers the top or bottom. Compare all four corners in Develop.
-- Preview size and compression can affect a crop. **Use Library previews when possible** can reuse untouched landscape masters. RollPrep requests fresh exports for a batch if a preview isn't suitable. A cold cache can make that first attempt slower. The old thumbnail preference is ignored.
-- Different setups in one selection can confuse roll comparison. Turn off **Compare similar scans for consistent crops** or run the groups separately.
+- **One exposure per file.** RollPrep can't split strips or contact sheets. Two half-frames in one scan stay together. For panoramas, choose the exact **Film format**.
+- **Thin negatives and bowed film.** If the edge is faint, curved, or missing, you may need to crop by hand. A square crop can cut into the photo when the holder covers part of it. Press **R** in **Develop** to check all four edges.
+- **Previews.** Size and compression can affect a crop. With **Use Library previews when possible** on, RollPrep can reuse previews for unedited landscape RAW and JPEG originals. If one doesn't qualify, Lightroom makes fresh previews for the batch. The first run can take longer. The old thumbnail setting has no effect.
+- **Multiple cameras or holders.** Crop each group separately or turn off **Compare similar scans for consistent crops**.
 
 ## Lightroom and desktop platforms
 
-- The Windows x64 beta is unsigned and awaits [real Lightroom validation](mvp-test-workflow.md#windows-beta-field-test). No native Windows ARM build is available. If Windows blocks the detector, leave protection enabled and report the warning.
-- Windows launches the local helper through Lightroom's command interface. Avoid `%` and `!` in the plugin and temporary folder paths. The original scan names stay out of the command. Windows beta updates are listed under **View downloads**.
-
-- The Mac beta hasn't been notarized. The first crop can trigger an [approval prompt](install.md#when-macos-cant-verify-the-helper). A fresh copy may trigger it again.
-- After an update, old menu items can stick around until you restart Lightroom. Check the installed path in Plug-in Manager.
-- One run can create multiple undo steps. Replacing crops temporarily resets existing edits to the crop and angle. An interruption can leave an edit unrestored. Try a virtual copy first. [Undo and recovery](support.md#undo-and-recovery)
-- Some review, debug or interrupted runs leave previews and diagnostics on disk. A later run leaves earlier folders alone. [Find local logs](support.md#logs-and-diagnostic-files)
+- **Windows x64.** The first beta is unsigned. It passed automated tests with a simulated catalog. I haven't tried it in Lightroom Classic on Windows yet. [Try one photo in a test catalog](mvp-test-workflow.md#windows-beta-field-test). There's no native Windows ARM build. If Windows blocks the crop engine, stop and leave protection on.
+- **Windows folder names.** The plugin and temporary folder paths can't contain `%` or `!`. This restriction doesn't apply to scan filenames. Find Windows betas under **View downloads**.
+- **Mac.** The beta isn't notarized. macOS can [ask for approval on the first crop](install.md#when-macos-cant-verify-the-helper). It may ask again if you download another copy.
+- **Updates.** If you still see old menu items, check the installed folder in **Plug-in Manager** and restart Lightroom Classic.
+- **Undo.** A batch can take several steps to undo. Replacing crops resets existing crops and angles first. A crash can interrupt recovery. Try a virtual copy and keep a catalog backup. [Undo and recovery](support.md#undo-and-recovery)
+- **Local files.** Some runs leave previews and diagnostics on disk. A later run won't clean up older folders. [Find local logs](support.md#logs-and-diagnostic-files)
 
 ## For contributors
 
-The lightweight JSON module handles the plugin's data contract. It has limitations with escaped Unicode, null entries in arrays and non-finite numbers. Validate changes against both engines. Check coordinate transforms and locale-specific behavior in [Lightroom](mvp-test-workflow.md).
+The lightweight JSON module has limitations with escaped Unicode, null entries in arrays, and non-finite numbers. Validate changes against both engines. Check coordinate transforms and locale-specific behavior in [Lightroom](mvp-test-workflow.md).

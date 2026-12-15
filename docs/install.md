@@ -1,46 +1,77 @@
 # Install RollPrep in Lightroom Classic
 
+Choose [Windows x64](#windows-x64-beta) or [Mac](#mac). All you need is the plugin ZIP. Skip the **Source code** downloads on GitHub.
+
 ## Windows x64 beta
 
-Use an Intel or AMD x64 PC running Lightroom Classic. This build includes an unsigned native helper. Windows on ARM is untested. You don't need to install Python, Rust or any command line tools.
+[Download RollPrep for Windows](https://github.com/vladimirgromozdin/rollprep-plugin/releases/download/v0.5.1-beta.1/RollPrep-0.5.1-beta.1-windows-x64.zip) for an Intel or AMD PC. The crop engine passed automated tests. I haven't tried it in Lightroom Classic on Windows or on an ARM PC.
 
-1. Get **[RollPrep-0.5.1-beta.1-windows-x64.zip](https://github.com/vladimirgromozdin/rollprep-plugin/releases/download/v0.5.1-beta.1/RollPrep-0.5.1-beta.1-windows-x64.zip)**. Skip the source code archives. To verify it, open PowerShell in the download folder, run `Get-FileHash .\RollPrep-0.5.1-beta.1-windows-x64.zip -Algorithm SHA256` and compare the value with the [release notes](https://github.com/vladimirgromozdin/rollprep-plugin/releases/tag/v0.5.1-beta.1).
-2. In File Explorer, right-click the ZIP and choose **Extract All**. Move the entire **RollPrep.lrplugin** folder to a permanent local folder such as **Pictures**. Keep the files together. Avoid `%` and `!` in the installation path.
-3. In Lightroom Classic choose **File → Plug-in Manager → Add**. Select the extracted **RollPrep.lrplugin** folder containing **Info.lua**. Look for **RollPrep (beta)** and **Installed and running**. Leave the helper in its **bin** folder.
-4. Choose **Photo → Create Virtual Copy** for an uncropped scan in a test catalog. Select only that copy. Choose **Library → Plug-in Extras → Auto Crop Film Scans…**. Keep **Auto** and **No border**, leave **Replace existing crops** off and click **Crop photo**. In Develop press **R** and check the four edges.
+The program that finds frame edges, `rollprep-engine.exe`, is unsigned. If Windows blocks it, stop and leave your security settings in place. [Report the warning](https://github.com/vladimirgromozdin/rollprep-plugin/issues/new?template=bug_report.yml) without including personal file paths or logs.
 
-If Windows blocks the helper, keep your security settings in place and stop. Check the source and checksum. [Report an installation problem](support.md) with the warning text and version numbers. Keep paths and logs private.
+<details>
+<summary>Check the Windows download (optional)</summary>
 
-We'd like to hear about successful runs too. After one copy, try a few together. [Share feedback](https://github.com/vladimirgromozdin/rollprep-plugin/discussions) with your Windows and Lightroom Classic versions, whether the plugin loaded and how the first crop looked.
+Open PowerShell in **Downloads** and run the following command.
+
+```powershell
+Get-FileHash .\RollPrep-0.5.1-beta.1-windows-x64.zip -Algorithm SHA256
+```
+
+Compare the result with the SHA-256 in the [Windows release notes](https://github.com/vladimirgromozdin/rollprep-plugin/releases/tag/v0.5.1-beta.1). If they differ, stop and [report it privately](../SECURITY.md).
+
+</details>
+
+1. In **File Explorer**, open **Downloads**. Right-click the ZIP and choose **Extract All**.
+2. Move the whole **RollPrep.lrplugin** folder to **Pictures**. If the path contains `%` or `!`, choose another folder.
+3. In Lightroom Classic, choose **File > Plug-in Manager > Add**. Select the **RollPrep.lrplugin** folder that contains `Info.lua`.
+4. Look for **Installed and running** under **RollPrep (beta)**. Click **Done**.
+5. [Try one negative](#try-one-negative) in a test catalog.
+
+[Let me know how it went](https://github.com/vladimirgromozdin/rollprep-plugin/discussions). Did Lightroom load the plugin? Did the first crop miss an edge? Please include your Windows and Lightroom Classic versions. No need to share scans.
 
 ## Mac
 
-[See the steps with screenshots](https://rollprep.com/install/) or follow them here. The same ZIP works on Apple silicon and Intel. The engine targets macOS 11 or later. You also need a version of Lightroom Classic that supports your Mac.
+[Download RollPrep for Mac](https://rollprep.com/RollPrep-0.5.0-mac.zip) or [follow the steps with screenshots](https://rollprep.com/install/#mac). The same ZIP works on Apple silicon and Intel Macs. You need macOS 11 or later and a version of Lightroom Classic that supports your Mac.
 
-1. [Download RollPrep for Mac](https://rollprep.com/RollPrep-0.5.0-mac.zip). On [GitHub Releases](https://github.com/vladimirgromozdin/rollprep-plugin/releases/latest), choose **RollPrep-0.5.0-mac.zip**. The two **Source code** links are for developers.
-2. In Finder, open **Downloads**. Double-click the ZIP if you don't already see **RollPrep.lrplugin**. Move that one item to **Pictures** in your home folder. Leave it there so Lightroom can find it.
-3. In Lightroom Classic, choose **File → Plug-in Manager → Add**. Select **Pictures → RollPrep.lrplugin** and click **Add Plug-in**. Look for **RollPrep (beta)** and **Installed and running**. Click **Done**.
-4. Select an uncropped scan in Library. Choose **Library → Plug-in Extras → Auto Crop Film Scans…**. Leave **Auto** and **No border** selected and click **Crop photo**. In Develop, press **R** to check the result.
+1. In Finder, open **Downloads**. Double-click the ZIP if you don't already see **RollPrep.lrplugin**.
+2. In another Finder window, choose **Go > Home**. Drag **RollPrep.lrplugin** into **Pictures**. Leave it there so Lightroom can find it.
+3. In Lightroom Classic, choose **File > Plug-in Manager > Add**. Select **RollPrep.lrplugin** in **Pictures** and click **Add Plug-in**.
+4. Look for **Installed and running** under **RollPrep (beta)**. Click **Done**.
+5. [Try one negative](#try-one-negative). If your Mac blocks the crop, [check the warning](#when-macos-cant-verify-the-helper).
+
+## Try one negative
+
+1. Select an uncropped scan with a bit of film showing on all four sides. Choose **Photo > Create Virtual Copy**.
+2. Select only the virtual copy. Choose **Library > Plug-in Extras > Auto Crop Film Scans…**
+3. Keep **Auto** and **No border** selected. Leave **Replace existing crops** off and click **Crop photo**.
+4. When you see **Cropped 1 photo**, click **OK**. Press **R** to check all four edges. Drag a handle to adjust the crop.
+
+If RollPrep skips the photo, try a negative with clearer edges. Very thin negatives can be tricky. Once you're happy with the crop, [try a whole roll](https://rollprep.com/guides/crop-film-scans-lightroom/#auto-crop).
 
 ## When macOS can't verify the helper
 
-The first crop starts **rollprep-engine-native**, the program that finds frame edges. This beta hasn't been signed with an Apple Developer ID or notarized. macOS may ask you to approve it even if Lightroom says the plugin is running.
+The first crop starts **rollprep-engine-native**, the program that finds frame edges. This beta doesn't have an Apple Developer ID signature or notarization. That's why macOS can block the first crop even when Lightroom says the plugin is running.
 
-Continue only if you trust the copy from rollprep.com or the official GitHub release. **Stop if macOS reports damage, malware or that the file will harm your computer.** [Apple's advice](https://support.apple.com/en-us/102445)
+Use these steps for the **Apple could not verify** warning if you trust your copy from rollprep.com or the official GitHub release. **Stop if macOS reports damage, malware, or a risk of harm to your computer.** [Read Apple's advice](https://support.apple.com/en-us/102445).
 
-1. If Apple says it **could not verify** the helper, click **Done**. If Lightroom reports a failed crop, click **OK**.
-2. Open **System Settings → Privacy & Security**. Scroll to **Security**. Look for **rollprep-engine-native** under **Allow applications from**. Leave the general setting alone.
-3. Click **Allow Anyway** or **Open Anyway** beside the helper. Confirm on your Mac if prompted.
-4. Try the same crop in Lightroom. If macOS asks **Open “rollprep-engine-native”?**, choose **Open Anyway**. If Lightroom timed out, run the crop once more.
+1. Click **Done**. If Lightroom says **RollPrep couldn’t finish checking the frames**, click **OK**.
+2. Open **System Settings > Privacy & Security**. Scroll down to **Security**.
+3. Find **rollprep-engine-native** below **Allow applications from**. Leave that menu unchanged. Click **Allow Anyway** or **Open Anyway** beside the program.
+4. Try the same crop in Lightroom. If macOS asks **Open “rollprep-engine-native”?**, click **Open Anyway**. If Lightroom timed out, run the crop again.
 
-Can't see the button? Run one crop to trigger the warning, dismiss it with **Done**, then check Settings again. A new copy can prompt again. You don't need Terminal.
+Can't find the button? Try a crop, click **Done** in the warning, and check Settings again. Keep the copy you have. A new download can trigger the same warning.
 
 ## Update or roll back
 
-Open **Library → Plug-in Extras → RollPrep Help & Updates… → Check now**. Daily checks are optional. RollPrep won't install anything automatically. The checker looks for standard releases. Use **View downloads** for Windows betas.
+Choose **Library > Plug-in Extras > RollPrep Help & Updates… > Check now**. Daily checks are optional. RollPrep only checks for standard releases. To find the Windows beta, choose **View downloads**.
 
-Keep the old plugin until the new one works. In Plug-in Manager, note the current location, remove the entry and quit Lightroom. Move the old **RollPrep.lrplugin** into a separate folder named for its version. Put the new one in Pictures, reopen Lightroom, add it and try one photo. To roll back, remove the new entry and add the saved copy. Restart Lightroom if a menu item is missing.
+1. In **Plug-in Manager**, note where you installed the current copy, remove its entry, and quit Lightroom.
+2. Save the old **RollPrep.lrplugin** in a separate folder named for its version.
+3. Move the new **RollPrep.lrplugin** to **Pictures**, reopen Lightroom, and add it in **Plug-in Manager**.
+4. Try one photo. If a menu item is missing, restart Lightroom.
+
+To go back, remove the new entry from Plug-in Manager and add the saved copy.
 
 ## Remove
 
-Select RollPrep in Plug-in Manager and click **Remove**. After quitting Lightroom you can delete that plugin folder. Existing catalog edits and collections stay in Lightroom. [Troubleshooting and undo](support.md)
+Select RollPrep in **Plug-in Manager** and click **Remove**. Quit Lightroom before deleting the plugin folder. Your edits and collections stay in Lightroom. [Undo a crop](support.md#undo-and-recovery).

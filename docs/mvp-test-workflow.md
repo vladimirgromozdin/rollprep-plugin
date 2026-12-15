@@ -4,11 +4,19 @@ Use a test catalog, a local copy of each scan and a catalog backup. Keep the ori
 
 ## Windows beta field test
 
-1. On a Windows x64 PC, [extract the Windows ZIP](install.md#windows-x64-beta) into a local path with spaces. Record the Windows version, processor type, Lightroom Classic version and build from **RollPrep Help & Updates**. Note any warnings. Leave security protection on.
-2. In Plug-in Manager, confirm **Installed and running**. In Library, make a virtual copy of an uncropped negative. Select only the copy. Run **Auto Crop Film Scans…** with **Auto** and **No border**. Leave **Replace existing crops** off. In Develop press **R** to check all four edges and that the crop is editable. Check the original separately.
-3. If that works, try a few copies together. Include a hand crop that should stay unchanged. Compare fresh exports with eligible unedited masters using Library previews. Check the counts and the review collection. Try a canceled batch only on disposable copies.
-4. Open **Show log in File Explorer**. Confirm that debug overlays show the preview underneath the outlines, including in a path with spaces or accents. Check a decimal-comma locale. Try the Help links and check that **View downloads** includes the Windows beta.
-5. [Send feedback](https://github.com/vladimirgromozdin/rollprep-plugin/discussions) or [report a problem](https://github.com/vladimirgromozdin/rollprep-plugin/issues/new?template=bug_report.yml). Include the versions and the first step that failed, or confirm the first crop and batch worked. Review the short summary before sharing. Omit filenames and paths.
+If you have time for one check, I'd like to know whether Lightroom loads the plugin and crops one photo on your PC.
+
+1. [Install the Windows x64 beta](install.md#windows-x64-beta) in a local folder with spaces in its name. If Windows blocks it, stop and leave your security settings in place.
+2. In **Plug-in Manager**, check for **Installed and running**. [Try one virtual copy](install.md#try-one-negative) in a test catalog.
+3. Press **R** in **Develop**. Check all four edges and drag one handle to confirm you can adjust the crop. Check that the original still looks the same.
+4. [Tell me how it went](https://github.com/vladimirgromozdin/rollprep-plugin/discussions) or [report a problem](https://github.com/vladimirgromozdin/rollprep-plugin/issues/new?template=bug_report.yml). Include your Windows version, processor, Lightroom Classic version, and build from **RollPrep Help & Updates**. If a step failed, say which one. Leave out scans, filenames, paths, and logs.
+
+### Extra checks for a release
+
+- Try a few copies together. Include one you've already cropped and confirm that RollPrep leaves it alone. Compare fresh exports with Library previews on unedited originals in the test catalog. Check the counts and the review collection.
+- Cancel a batch of disposable copies. Check which edits Lightroom kept.
+- Choose **Show log in File Explorer**. Check that the debug outlines appear over the preview, including when the path contains spaces or accents.
+- Try a system that uses a decimal comma. Open the Help links and confirm that **View downloads** lists the Windows beta.
 
 ## Orientation and crop geometry
 
