@@ -48,6 +48,63 @@ fn wait_for_count(engine: &mut Child, progress: &Path, expected: usize) {
 }
 
 #[test]
+fn cancel_only_the_owned_job_while_waiting_for_more_previews() {
+    let dir = Scratch::new("cancel série & photos");
+    let manifest = dir.0.join("manifest.json");
+    let progress = dir.0.join("progress.json");
+    let cancel = dir.0.join("response.json.cancel");
+    let settings = json!({
+        "format": "35mm", "target": "inside_image", "minConfidence": 0.5,
+        "maxRotationDegrees": 0.0, "progressPath": progress,
+    });
+    let record = json!({"id":"1","path":dir.0.join("missing.jpg")});
+    fs::write(
+        &manifest,
+        format!("{{\"version\":1,\"settings\":{settings},\"photos\":[\n{record}\n"),
+    )
+    .unwrap();
+    let mut engine = Command::new(ENGINE)
+        .arg(&manifest)
+        .args(["--follow", "9", "--cancel-file"])
+        .arg(&cancel)
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap();
+    wait_for_count(&mut engine, &progress, 1);
+    fs::write(dir.0.join("another-job.cancel"), b"").unwrap();
+    thread::sleep(Duration::from_millis(150));
+    assert!(engine.try_wait().unwrap().is_none());
+    fs::write(&cancel, b"").unwrap();
+    let until = Instant::now() + Duration::from_secs(3);
+    while engine.try_wait().unwrap().is_none() {
+        if Instant::now() >= until {
+            let _ = engine.kill();
+            let _ = engine.wait();
+            panic!("engine ignored cancellation");
+        }
+        thread::sleep(Duration::from_millis(10));
+    }
+    let output = engine.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(130));
+    assert!(output.stdout.is_empty());
+
+    // Cancel can precede the background task's first instruction.
+    fs::write(
+        &manifest,
+        format!("{{\"version\":1,\"settings\":{settings},\"photos\":[]}}"),
+    )
+    .unwrap();
+    let output = Command::new(ENGINE)
+        .arg(&manifest)
+        .arg("--cancel-file")
+        .arg(&cancel)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(130));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
 fn follow_reads_only_published_previews_then_replays_exactly() {
     let dir = Scratch::new("follow");
     let preview = dir.0.join("série 1.png");

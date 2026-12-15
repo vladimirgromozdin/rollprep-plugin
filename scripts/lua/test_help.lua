@@ -105,4 +105,18 @@ assert(#messages == 2 and messages[2]:find("save a log", 1, true), "Do not link 
 local Logger = dofile(_PLUGIN.path .. "/Logger.lua")
 io.open = function() error("log access denied") end
 assert(pcall(Logger.write, "hello"), "Unavailable logs must never interrupt a crop")
+WIN_ENV = true
+buttons, messages = {}, {}
+fakes.LrPathUtils.getStandardFilePath = function() return [[C:\Users\Sam\AppData\Roaming]] end
+fakes.LrPathUtils.child = function(a,b) return a .. "\\" .. b end
+io.open = function(_, mode)
+    if mode == "a" then return { close = function() end } end
+end
+help()
+assert(buttons["Show log in File Explorer"] and not buttons["Show log in Finder"])
+buttons["Show log in File Explorer"]()
+assert(messages[1]:find([[C:\Users\Sam\AppData\Roaming\RollPrep\RollPrep.log]],1,true))
+assert(not messages[1]:find("Finder") and not messages[1]:find("⌘"))
+fakes.LrPathUtils.getStandardFilePath = function() return "D:relative" end
+assert(dofile(_PLUGIN.path .. "/Logger.lua").path() == nil)
 print("Help menu, private diagnostics and log fallback tests passed")

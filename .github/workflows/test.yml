@@ -15,6 +15,53 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows:
+    name: Windows x64 package and Lightroom workflow
+    runs-on: windows-2025
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@686976e191b89faba57d3206551f0f330d8cb249 # stable branch
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+
+      - name: Build Lua 5.1 for the tests
+        run: ./scripts/ci_lua_windows.ps1
+
+      - name: Test engine and Windows adapter
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          lua scripts/lua/test_windows.lua RollPrep.lrplugin
+          python scripts/test_update_check.py
+          cargo test --manifest-path engine/Cargo.toml --locked --target x86_64-pc-windows-msvc
+
+      - name: Package and test the extracted plugin
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          cargo build --manifest-path engine/Cargo.toml --locked --release --target x86_64-pc-windows-msvc
+          $tag = "v" + (python scripts/release_version.py --print --check)
+          if ($env:GITHUB_REF_TYPE -eq "tag") { $tag = $env:GITHUB_REF_NAME }
+          python scripts/package_release.py --windows-x64 engine/target/x86_64-pc-windows-msvc/release/rollprep-engine.exe --expect-tag $tag
+          python scripts/smoke_windows_zip.py (Get-Item dist/RollPrep-*-windows-x64.zip).FullName
+
+      - name: Keep the verified ZIP for maintainers
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows-build
+          path: dist/RollPrep-*-windows-x64.zip
+          if-no-files-found: error
+          retention-days: 14
+
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}

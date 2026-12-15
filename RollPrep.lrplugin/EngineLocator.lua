@@ -67,6 +67,10 @@ local function candidateSubdirs(machine)
 end
 
 function EngineLocator.checkedPaths(pluginPath, machine)
+    if WIN_ENV then
+        local bin = LrPathUtils.child(pluginPath, "bin")
+        return { LrPathUtils.child(LrPathUtils.child(bin, "windows-x64"), "rollprep-engine.exe") }
+    end
     local paths = {}
     for _, subdir in ipairs(candidateSubdirs(machine or detectedMachine())) do
         paths[#paths + 1] = LrPathUtils.child(

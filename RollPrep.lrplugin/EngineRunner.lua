@@ -5,6 +5,7 @@ local Copy = dofile(_PLUGIN.path .. "/Copy.lua")
 local Json = dofile(_PLUGIN.path .. "/Json.lua")
 local EngineLocator = dofile(_PLUGIN.path .. "/EngineLocator.lua")
 local Logger = dofile(_PLUGIN.path .. "/Logger.lua")
+local Windows = WIN_ENV and dofile(_PLUGIN.path .. "/Windows.lua")
 
 local EngineRunner = {}
 
@@ -127,6 +128,11 @@ end
 -- Only the wrapper publishes a status, after reaping the engine. A failed
 -- process probe can also mean that Lightroom could not run the probe.
 local function wrapperStatus(job)
+    if job.cancelPath then
+        if job.exitStatus == nil then return nil end
+        job.finished = true
+        return tostring(job.exitStatus) .. "\n"
+    end
     local raw = readFile(job.statusPath)
     if raw and raw:sub(-1) == "\n" then
         job.finished = true
@@ -150,6 +156,11 @@ end
 local function stopProcess(job)
     if not job or job.finished then
         return true
+    end
+    if job.cancelPath then
+        if wrapperStatus(job) then return true end
+        Windows.cancel(job)
+        return awaitStatus(job, 40, 0.1) ~= nil
     end
     local pid
     for _ = 1, 20 do
@@ -245,6 +256,11 @@ local function startBackground(launchCommand, libraryPreviews)
 end
 
 local function launch(enginePath, manifestPath, responsePath, logPath, count, libraryPreviews)
+    if Windows then
+        local ok, result = pcall(Windows.start, enginePath, manifestPath, responsePath, logPath, count)
+        if ok then return result end
+        return nil, seeLog(tostring(result)), "launch"
+    end
     -- Separate control files so a legacy binary's exit cannot be mistaken
     -- for the status of the subsequent full-manifest run.
     local prefix = count and (responsePath .. ".follow") or responsePath
@@ -299,6 +315,7 @@ end
 
 function EngineRunner.native()
     local ok, launcher = resolveLauncher()
+    if ok and Windows then return launcher end
     if ok and LrFileUtils.exists(launcher .. "-native") then
         return launcher .. "-native"
     end
@@ -369,7 +386,7 @@ function EngineRunner.run(manifestPath, responsePath, logPath, progressPath, pro
             return stopWithError(job, CANCELED, "canceled")
         end
         local elapsed = os.time() - startedAt
-        if elapsed >= nextProbe and previous == lastProgressRaw then
+        if not job.cancelPath and elapsed >= nextProbe and previous == lastProgressRaw then
             nextProbe = elapsed + 10
             local _, done = recordedPid(job)
             if done then
@@ -431,7 +448,7 @@ function EngineRunner.run(manifestPath, responsePath, logPath, progressPath, pro
         if summary then
             message = message .. " Last error: " .. summary .. "."
         end
-        local problem = (status == 126 or status == 127) and "launch" or "engine"
+        local problem = (status == 126 or status == 127 or status == 9009) and "launch" or "engine"
         return nil, seeLog(message), problem
     end
 

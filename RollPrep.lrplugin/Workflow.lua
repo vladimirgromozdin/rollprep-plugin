@@ -16,6 +16,7 @@ local LibraryPreviews = dofile(_PLUGIN.path .. "/LibraryPreviews.lua")
 local Manifest = dofile(_PLUGIN.path .. "/Manifest.lua")
 local PreviewExporter = dofile(_PLUGIN.path .. "/PreviewExporter.lua")
 local PreviewSize = dofile(_PLUGIN.path .. "/PreviewSize.lua")
+local Windows = WIN_ENV and dofile(_PLUGIN.path .. "/Windows.lua")
 
 local Workflow = {}
 
@@ -93,6 +94,7 @@ end
 
 -- Lightroom omits os.remove. Only rmdir fails atomically on a late export.
 local function removeEmptyDirectory(path)
+    if Windows then return Windows.removeEmptyDirectory(path) end
     local quoted = "'" .. path:gsub("'", "'\\''") .. "'"
     return LrTasks.execute("/bin/rmdir " .. quoted .. " 2>/dev/null") == 0
 end
@@ -126,6 +128,7 @@ local function removeRunTempDir(path, entries, manifestWritten, deferEmpty)
             "progress.progress.tmp", "progress.json.tmp",
             "response.json.pid", "response.json.status",
             "response.json.follow.pid", "response.json.follow.status",
+            "response.json.cancel",
         }) do
             owned[LrPathUtils.child(path, leaf)] = true
         end

@@ -199,6 +199,51 @@ def test_package_contents_and_determinism():
     print("test_package_contents_and_determinism passed")
 
 
+def test_windows_package():
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        repo = write_fake_repo(root / "repo")
+        exe = root / "detector.exe"
+        out = root / "dist"
+        tag = "v0.4.0-beta.1"
+        args = [sys.executable, str(PACKAGE_RELEASE), "--repo-root", str(repo),
+                "--windows-x64", str(exe), "--out-dir", str(out), "--expect-tag", tag]
+
+        def build(*extra):
+            return subprocess.run(args + list(extra), text=True, capture_output=True)
+
+        def pe(machine=0x8664, flags=0x22, magic=0x20B):
+            raw = bytearray(1024)
+            raw[:2] = b"MZ"
+            struct.pack_into("<I", raw, 60, 128)
+            struct.pack_into("<4sHHIIIHHH", raw, 128, b"PE\0\0", machine, 1, 0, 0, 0, 240, flags, magic)
+            return bytes(raw)
+
+        exe.write_bytes(pe())
+        result = build()
+        assert result.returncode == 0, result.stderr
+        path = out / "RollPrep-0.4.0-beta.1-windows-x64.zip"
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        assert path.with_suffix(".zip.sha256").read_text() == f"{digest}  {path.name}\n"
+        with zipfile.ZipFile(path) as archive:
+            target = "bin/windows-x64/rollprep-engine.exe"
+            expected = ["LICENSE", "THIRD_PARTY_LICENSES", "BUILD.txt", target]
+            expected.extend(p.name for p in (ROOT / "RollPrep.lrplugin").glob("*.lua"))
+            assert archive.namelist() == sorted(PREFIX + name for name in expected)
+            assert archive.read(PREFIX + target) == pe()
+            assert archive.read(PREFIX + "BUILD.txt") == b"0.4.0-beta.1\n"
+        assert build().returncode == 0
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        assert build("--x64", str(exe)).returncode != 0
+        for invalid in [b"MZ", macho(CPU_X86_64, b""), pe(0xAA64), pe(0x14C),
+                        pe(flags=0x2022), pe(flags=0), pe(magic=0x10B), pe()[:160]]:
+            exe.write_bytes(invalid)
+            result = build()
+            assert result.returncode and "PE" in result.stderr, result.stderr
+            assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
+    print("test_windows_package passed")
+
+
 def test_expect_tag_names_prerelease_zip():
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
@@ -360,6 +405,7 @@ def test_native_apple_silicon_without_sysctl():
 
 
 if __name__ == "__main__":
+    test_windows_package()
     test_native_apple_silicon_without_sysctl()
     test_package_contents_and_determinism()
     test_expect_tag_names_prerelease_zip()

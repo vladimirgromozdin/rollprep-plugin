@@ -1765,6 +1765,7 @@ def main() -> int:
     if lua is None:
         print("SKIP: no lua5.1/luajit/lua on PATH; Lua plugin unit tests not run")
         return 0
+    subprocess.run([lua, str(ROOT / "scripts/lua/test_windows.lua"), str(PLUGIN)], check=True)
     run_lua(lua, LUA_TESTS, "Logger/CatalogActions/Dialog")
     run_lua(lua, LUA_WORKFLOW_TESTS, "Workflow")
     run_lua(lua, LUA_PREVIEW_EXPORTER_TESTS, "PreviewExporter")

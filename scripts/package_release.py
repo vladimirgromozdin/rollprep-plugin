@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Package the RollPrep plugin and two native engines into a release zip.
+"""Package RollPrep for Mac (both architectures) or Windows (x64).
 
     python3 scripts/package_release.py \
         --arm64 engine/target/aarch64-apple-darwin/release/rollprep-engine \
         --x64 engine/target/x86_64-apple-darwin/release/rollprep-engine \
         [--out-dir dist] [--repo-root ROOT] [--expect-tag vX.Y.Z]
 
+    python3 scripts/package_release.py --windows-x64 path/to/rollprep-engine.exe
+
 The zip contains RollPrep.lrplugin/ without the Python development engine,
-with both native engines injected next to their launcher stubs, and with the
-project LICENSE and THIRD_PARTY_LICENSES. Output is deterministic: entry order,
+with native code only for that platform and the project LICENSE and
+THIRD_PARTY_LICENSES. Output is deterministic: entry order,
 timestamps (SOURCE_DATE_EPOCH or 1980-01-01), and permissions are fixed.
 A `.sha256` file in `shasum -a 256 -c` format is written beside the zip, and the
 zip path is printed last.
@@ -31,6 +33,7 @@ PLUGIN_DIR_NAME = "RollPrep.lrplugin"
 STUB_NAME = "rollprep-engine"
 NATIVE_NAME = "rollprep-engine-native"
 ARCH_DIRS = {"arm64": "mac-arm64", "x64": "mac-x64"}
+WINDOWS_ENGINE = "bin/windows-x64/rollprep-engine.exe"
 
 MH_MAGIC_64_LE = b"\xcf\xfa\xed\xfe"
 MH_MAGIC_32_LE = b"\xce\xfa\xed\xfe"
@@ -46,7 +49,7 @@ CPU_NAMES = {value: name for value, name in CPU_TYPES.values()}
 MODULES = (
     "AutoCrop", "CatalogActions", "Copy", "CropTransform", "Diagnostics", "Dialog",
     "EngineLocator", "EngineRunner", "Help", "Info", "Json", "LibraryPreviews",
-    "Logger", "Manifest", "PreviewExporter", "PreviewSize", "UpdateCheck", "Workflow",
+    "Logger", "Manifest", "PreviewExporter", "PreviewSize", "UpdateCheck", "Windows", "Workflow",
 )
 EXECUTABLE_MODE = 0o755
 REGULAR_MODE = 0o644
@@ -93,6 +96,26 @@ def validate_macho(path, arch):
         raise PackageError("%s is a Mach-O of filetype %d, not an executable" % (label, filetype))
 
 
+def validate_windows(path):
+    """Check the DOS signature, PE header, AMD64 machine, executable flags and PE32+ format."""
+    path = Path(path)
+    if not path.is_file():
+        raise PackageError("Windows engine not found: %s" % path)
+    with path.open("rb") as handle:
+        dos = handle.read(64)
+        if len(dos) == 64 and dos[:2] == b"MZ":
+            offset = struct.unpack_from("<I", dos, 60)[0]
+            handle.seek(offset)
+            header = handle.read(26)
+            if offset >= 64 and len(header) == 26 and header[:4] == b"PE\0\0":
+                machine, sections = struct.unpack_from("<HH", header, 4)
+                size, flags, magic = struct.unpack_from("<HHH", header, 20)
+                if (machine == 0x8664 and magic == 0x20B and flags & 2 and not flags & 0x2000
+                        and sections and size >= 112 and offset + 24 + size + 40 * sections <= path.stat().st_size):
+                    return
+    raise PackageError("Expected a Windows x64 PE32+ executable: %s" % path)
+
+
 def zip_date_time():
     epoch = os.environ.get("SOURCE_DATE_EPOCH")
     if epoch:
@@ -115,7 +138,7 @@ def require_regular(source, root):
         raise PackageError("required file not found: %s" % source)
 
 
-def build_entries(repo_root, arm64, x64, label):
+def build_entries(repo_root, label, binaries):
     root = Path(repo_root)
     plugin_dir = root / PLUGIN_DIR_NAME
     entries = {}
@@ -124,15 +147,16 @@ def build_entries(repo_root, arm64, x64, label):
         entries[name] = (plugin_dir / name, REGULAR_MODE)
     for name in ("LICENSE", "THIRD_PARTY_LICENSES"):
         entries[name] = (root / name, REGULAR_MODE)
-    for arch_dir in ARCH_DIRS.values():
-        stub = "bin/%s/%s" % (arch_dir, STUB_NAME)
-        entries[stub] = (plugin_dir / stub, EXECUTABLE_MODE)
+    if WINDOWS_ENGINE not in binaries:
+        for arch_dir in ARCH_DIRS.values():
+            stub = "bin/%s/%s" % (arch_dir, STUB_NAME)
+            entries[stub] = (plugin_dir / stub, EXECUTABLE_MODE)
     for path, _mode in entries.values():
         require_regular(path, root)
-    for arch, native in (("arm64", arm64), ("x64", x64)):
+    for name, native in binaries.items():
         path = Path(native)
         require_regular(path, path.parent)
-        entries["bin/%s/%s" % (ARCH_DIRS[arch], NATIVE_NAME)] = (path, EXECUTABLE_MODE)
+        entries[name] = (path, EXECUTABLE_MODE)
     # A release candidate can still receive a notice for its stable version.
     entries["BUILD.txt"] = ((label + "\n").encode("ascii"), REGULAR_MODE)
     return entries
@@ -181,7 +205,7 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def package(repo_root, arm64, x64, out_dir, expect_tag=None):
+def package(repo_root, arm64, x64, out_dir, expect_tag=None, windows_x64=None):
     release_version = load_release_version()
     try:
         version = release_version.plugin_version(repo_root)
@@ -197,12 +221,22 @@ def package(repo_root, arm64, x64, out_dir, expect_tag=None):
             raise PackageError(error)
         label = expect_tag[1:]
 
-    validate_macho(arm64, "arm64")
-    validate_macho(x64, "x64")
-    entries = build_entries(repo_root, arm64, x64, label)
+    if windows_x64 and not arm64 and not x64:
+        platform = "windows-x64"
+        validate_windows(windows_x64)
+        binaries = {WINDOWS_ENGINE: windows_x64}
+    elif arm64 and x64 and not windows_x64:
+        platform = "mac"
+        binaries = {}
+        for arch, binary in (("arm64", arm64), ("x64", x64)):
+            validate_macho(binary, arch)
+            binaries["bin/%s/%s" % (ARCH_DIRS[arch], NATIVE_NAME)] = binary
+    else:
+        raise PackageError("Supply --windows-x64 or both --arm64 and --x64 for Mac")
+    entries = build_entries(repo_root, label, binaries)
 
     out_dir = Path(out_dir)
-    zip_name = "RollPrep-%s-mac.zip" % label
+    zip_name = "RollPrep-%s-%s.zip" % (label, platform)
     zip_path = out_dir / zip_name
     sha_path = out_dir / (zip_name + ".sha256")
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -221,9 +255,10 @@ def package(repo_root, arm64, x64, out_dir, expect_tag=None):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Build the RollPrep macOS release zip.")
-    parser.add_argument("--arm64", required=True, type=Path, help="thin arm64 rollprep-engine binary")
-    parser.add_argument("--x64", required=True, type=Path, help="thin x86_64 rollprep-engine binary")
+    parser = argparse.ArgumentParser(description="Build a RollPrep release zip.")
+    parser.add_argument("--arm64", type=Path, help="thin Mac arm64 rollprep-engine binary")
+    parser.add_argument("--x64", type=Path, help="thin Mac x86_64 rollprep-engine binary")
+    parser.add_argument("--windows-x64", type=Path, help="Windows x64 rollprep-engine.exe")
     parser.add_argument("--out-dir", type=Path, default=None, help="output directory (default: <repo>/dist)")
     parser.add_argument("--repo-root", type=Path, default=DEFAULT_ROOT)
     parser.add_argument("--expect-tag", metavar="TAG", help="require TAG to match the plugin version")
@@ -231,7 +266,7 @@ def main(argv=None):
 
     out_dir = args.out_dir if args.out_dir is not None else args.repo_root / "dist"
     try:
-        zip_path = package(args.repo_root, args.arm64, args.x64, out_dir, args.expect_tag)
+        zip_path = package(args.repo_root, args.arm64, args.x64, out_dir, args.expect_tag, args.windows_x64)
     except PackageError as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 1

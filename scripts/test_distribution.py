@@ -50,8 +50,13 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("test_distribution.py", checks)
         workflow = (ROOT / ".github/workflows/test.yml").read_text()
         for word in ("contents: read", "branches: [main]", "scripts/test_all.sh",
-                     "scripts/build_release_binaries.sh", "scripts/smoke_release_zip.py"):
+                     "scripts/build_release_binaries.sh", "scripts/smoke_release_zip.py",
+                     "windows-2025", "x86_64-pc-windows-msvc", "--windows-x64",
+                     "scripts/smoke_windows_zip.py", "windows-build", "windows-x64.zip"):
             self.assertIn(word, workflow)
+        self.assertLess(workflow.index("scripts/smoke_windows_zip.py"), workflow.index("name: windows-build"))
+        self.assertIn("target-feature=+crt-static", workflow)
+        self.assertIn("*.exe", (ROOT / ".gitignore").read_text())
         for word in ("pull_request_target", "contents: write", "secrets."):
             self.assertNotIn(word, workflow)
         for action in re.findall(r"uses:\s*(\S+)", workflow):

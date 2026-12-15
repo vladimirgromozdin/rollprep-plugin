@@ -88,6 +88,9 @@ end
 -- Lightroom and macOS can spell the same temp folder with or without
 -- /private. Do not resolve ".." or accept a prefix match on a sibling.
 local function tempFolder(path)
+    if WIN_ENV then
+        return (path:gsub("\\", "/"):gsub("/$", ""):lower())
+    end
     return (path:gsub("/+", "/"):gsub("/$", "")
         :gsub("^/private/var/", "/var/"):gsub("^/private/tmp/", "/tmp/"))
 end
@@ -95,12 +98,14 @@ end
 local function claimPreview(tempDir, incoming, index, renderedPath)
     -- Clean runs and cancellations delete the run folder. Never move a
     -- file into it unless this export could have created it directly.
+    if WIN_ENV then renderedPath = renderedPath:gsub("\\", "/") end
     local parent, leaf = renderedPath:match("^(.+)/([^/]+)$")
     if not parent or tempFolder(parent) ~= tempFolder(incoming)
-        or leaf == "." or leaf == ".." or leaf:find("%z") then
+        or leaf == "." or leaf == ".." or leaf:find("%z")
+        or (WIN_ENV and (leaf:find(":") or leaf:find("[ .]$"))) then
         error("Unexpected Lightroom preview path")
     end
-    local source = incoming .. "/" .. leaf
+    local source = LrPathUtils.child(incoming, leaf)
     local target = uniquePreviewPath(tempDir, index, source)
     if LrFileUtils.exists(target) then
         error("Preview path already in use: " .. target)

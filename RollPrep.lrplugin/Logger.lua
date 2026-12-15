@@ -20,8 +20,12 @@ local function standardPath(key)
     local ok, value = pcall(function()
         return LrPathUtils.getStandardFilePath(key)
     end)
-    if ok and type(value) == "string" and value:sub(1, 1) == "/" then
-        return value
+    if ok and type(value) == "string" then
+        if WIN_ENV then
+            if value:match("^%a:[/\\]") or value:match("^\\\\[^\\]+\\[^\\]+") then return value end
+        elseif value:sub(1, 1) == "/" then
+            return value
+        end
     end
     return nil
 end
@@ -94,7 +98,7 @@ local function append(message)
         return
     end
 
-    handle:write(os.date("%Y-%m-%dT%H:%M:%S%z"))
+    handle:write(os.date(WIN_ENV and "!%Y-%m-%dT%H:%M:%SZ" or "%Y-%m-%dT%H:%M:%S%z"))
     handle:write(" ")
     handle:write(tostring(message))
     handle:write("\n")

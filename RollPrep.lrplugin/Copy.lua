@@ -1,6 +1,8 @@
 -- Photographer-facing text for a crop run. Keep technical reasons and
 -- exceptions in the local log. Never build user instructions from them.
 local Copy = {}
+Copy.logButton = WIN_ENV and "Show log in File Explorer" or "Show log in Finder"
+local computer = WIN_ENV and "PC" or "Mac"
 
 local function count(n, word)
     return tostring(n) .. " " .. word .. (n == 1 and "" or "s")
@@ -138,12 +140,14 @@ end
 local problems = {
     canceled = { "Cropping canceled", "No new crops were applied." },
     selection = { "RollPrep couldn’t check the selection", "Select one photo in Library and try again." },
-    folder = { "RollPrep couldn’t set up a temporary folder", "Check that your Mac has free space and try again." },
+    folder = { "RollPrep couldn’t set up a temporary folder", "Check that your computer has free space and try again." },
     reset = { "Lightroom couldn’t show the full scans", "Wait for Lightroom to finish other edits, then try again." },
     previews = { "Lightroom couldn’t prepare the previews", "Check that Lightroom can open the originals and try again." },
     allPreviews = { "Lightroom couldn’t make any previews", "Check that the drive with your originals is connected. Open one photo in Develop and try again." },
     mismatch = { "RollPrep couldn’t match the previews to your photos", "No new crops were applied. Select one photo in Library and try again." },
-    launch = { "RollPrep couldn’t start cropping", "Open RollPrep Help & Updates and choose How to install. Check that you added the Mac download in Plug-in Manager." },
+    launch = { "RollPrep couldn’t start cropping", WIN_ENV
+        and "Extract the Windows ZIP into a permanent folder. Check that rollprep-engine.exe is present and the folder path has no % or ! characters. See How to install in RollPrep Help & Updates."
+        or "Open RollPrep Help & Updates and choose How to install. Check that you added the Mac download in Plug-in Manager." },
     timeout = { "Finding the frame edges took too long", "Try again with fewer photos. Start with one to see if Lightroom can open it." },
     engine = { "RollPrep couldn’t finish checking the frames", "Try one photo on its own. If it happens again, choose Report a bug in RollPrep Help & Updates." },
     catalog = { "Lightroom couldn’t finish saving the changes", "Check the selected photos before trying again. Some edits may already be in the catalog." },
@@ -175,12 +179,12 @@ function Copy.problem(key, restored, stopped)
 end
 
 function Copy.files(folder, logAvailable, debugFolder)
-    if debugFolder then return "\n\nFind your crop outlines here on this Mac\n" .. debugFolder end
+    if debugFolder then return "\n\nFind your crop outlines here on this " .. computer .. "\n" .. debugFolder end
     if not folder then return "" end
     if logAvailable then
-        return "\n\nRollPrep kept temporary files on this Mac. For details, open Help & Updates → Show log in Finder."
+        return "\n\nRollPrep kept temporary files on this " .. computer .. ". For details, open Help & Updates → " .. Copy.logButton .. "."
     end
-    return "\n\nRollPrep couldn’t save a log. The temporary files are here on this Mac\n" .. folder
+    return "\n\nRollPrep couldn’t save a log. The temporary files are here on this " .. computer .. "\n" .. folder
 end
 
 return Copy

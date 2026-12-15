@@ -3,7 +3,8 @@ local Json = dofile(_PLUGIN.path .. "/Json.lua")
 local Manifest = {}
 
 local function write(path, mode, text)
-    local handle, err = io.open(path, mode)
+    -- The streaming reader publishes on LF. Windows text mode inserts CR.
+    local handle, err = io.open(path, mode .. "b")
     if not handle then
         error("Unable to write manifest: " .. tostring(err))
     end

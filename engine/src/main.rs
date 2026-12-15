@@ -120,12 +120,36 @@ struct RollDiagnostics {
     distance_from_median: f64,
 }
 
+// The Windows plugin waits for this process in another Lightroom task.
+// Only this invocation observes its run's marker, even during a long
+// detection or while blocked waiting for the next preview.
+fn watch_cancel(path: PathBuf) -> Result<()> {
+    let check = move || {
+        if path.is_file() {
+            std::process::exit(130);
+        }
+    };
+    check();
+    std::thread::Builder::new().spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_millis(50));
+        check();
+    })?;
+    Ok(())
+}
+
 fn main() -> Result<ExitCode> {
     install_panic_hook();
-    let mut args = env::args().skip(1);
+    let mut args = env::args().skip(1).peekable();
     let path = args.next().context("usage: rollprep-engine <manifest.json>")?;
-    let (settings, mut results) = if args.next().as_deref() == Some("--follow") {
-        let count = args.next().context("expected preview count")?.parse()?;
+    let follow = if args.next_if(|arg| arg == "--follow").is_some() {
+        Some(args.next().context("expected preview count")?.parse()?)
+    } else {
+        None
+    };
+    if args.next_if(|arg| arg == "--cancel-file").is_some() {
+        watch_cancel(args.next().context("expected cancellation path")?.into())?;
+    }
+    let (settings, mut results) = if let Some(count) = follow {
         match follow::process(&path, count) {
             Ok(batch) => batch,
             Err(error) => return follow::failure(error),

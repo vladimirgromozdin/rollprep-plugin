@@ -1,0 +1,4 @@
+# Keep the allowlisted plugin source identical in Mac and Windows ZIPs.
+*.lua text eol=lf
+LICENSE text eol=lf
+THIRD_PARTY_LICENSES text eol=lf

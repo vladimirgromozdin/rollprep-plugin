@@ -32,6 +32,7 @@ local-drafts/
 *.[hH][eE][iI][cC]
 *.log.*
 *.zip
+*.exe
 *.zip.sha256
 
 # Local signing keys and configuration

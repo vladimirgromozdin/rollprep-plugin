@@ -96,6 +96,23 @@ end
 
 -- constants ----------------------------------------------------------------
 
+case("Windows checks verify their own archive", function()
+    WIN_ENV = true
+    local win = dofile(pluginPath .. "/UpdateCheck.lua")
+    local tag = "v" .. newerString
+    local mac = releaseBody(tag, PAGE .. tag)
+    local body = mac:gsub("%-mac%.zip", "-windows-x64.zip")
+    check("no Mac-only updates", not win.parseRelease(mac))
+    check("recognizes Windows x64", win.parseRelease(body))
+    check("checks the Windows digest", not win.parseRelease(body:gsub("sha256:", "missing:")))
+    check("Mac ignores Windows-only release", not UpdateCheck.parseRelease(body))
+    reset(function() return mac, { status = 200 } end)
+    local props = {}
+    win.checkNow(props, {})
+    check("no Mac copy on Windows", props.updateStatus:find("Windows") and not props.updateAvailable, props.updateStatus)
+    WIN_ENV = nil
+end)
+
 case("constants", function()
     check("API", UpdateCheck.API == "https://api.github.com/repos/vladimirgromozdin/rollprep-plugin/releases/latest")
     check("PAGE_PREFIX", UpdateCheck.PAGE_PREFIX == "https://github.com/vladimirgromozdin/rollprep-plugin/")

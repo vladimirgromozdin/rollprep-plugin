@@ -45,7 +45,7 @@ function CatalogActions.photoDisplayName(photo)
         local hasPath, path = LrTasks.pcall(function()
             return photo:getRawMetadata("path")
         end)
-        name = hasPath and type(path) == "string" and path:match("([^/]+)$")
+        name = hasPath and type(path) == "string" and path:match(WIN_ENV and "([^/\\]+)$" or "([^/]+)$")
             or ("photo " .. tostring(photo.localIdentifier))
     end
 

@@ -10,6 +10,7 @@ local UpdateCheck = {}
 local API = "https://api.github.com/repos/vladimirgromozdin/rollprep-plugin/releases/latest"
 local PAGE_PREFIX = "https://github.com/vladimirgromozdin/rollprep-plugin/"
 local INTERVAL = 86400
+local ZIP_SUFFIX = WIN_ENV and "-windows-x64.zip" or "-mac.zip"
 
 UpdateCheck.API = API
 UpdateCheck.PAGE_PREFIX = PAGE_PREFIX
@@ -100,7 +101,7 @@ function UpdateCheck.parseRelease(body)
         return nil
     end
     -- A new tag can be visible while GitHub is still uploading the files.
-    local name = "RollPrep-" .. decoded.tag_name:sub(2) .. "-mac.zip"
+    local name = "RollPrep-" .. decoded.tag_name:sub(2) .. ZIP_SUFFIX
     for _, asset in ipairs(decoded.assets) do
         -- GitHub supplies a SHA-256 digest on the ZIP itself. The notice
         -- checks availability only. It never downloads or executes a file.
@@ -209,6 +210,9 @@ local function fetchLatest(props, prefs, version)
     local release = UpdateCheck.parseRelease(body)
     if not release then
         UpdateCheck.log("unrecognized release response")
+        if WIN_ENV then
+            return "No verified Windows download in the latest standard release. Choose View downloads to check for Windows betas."
+        end
         return "RollPrep couldn’t verify the Mac download. Try again later or choose View downloads."
     end
 

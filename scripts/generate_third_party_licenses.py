@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate THIRD_PARTY_LICENSES for the crates linked into the release engine.
 
-Runs `cargo metadata` for engine/ (filtered to the two macOS release targets),
+Runs `cargo metadata` for engine/ (filtered to the Mac and Windows targets),
 walks the resolved graph from rollprep-engine along normal dependency edges
 only (dev and build dependencies are not linked; proc-macro crates run at
 compile time and are not linked either), and renders a deterministic notice
@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ENGINE_DIR = ROOT / "engine"
 OUTPUT = ROOT / "THIRD_PARTY_LICENSES"
 TEXTS_DIR = ROOT / "scripts" / "license_texts"
-RELEASE_TARGETS = ("aarch64-apple-darwin", "x86_64-apple-darwin")
+RELEASE_TARGETS = ("aarch64-apple-darwin", "x86_64-apple-darwin", "x86_64-pc-windows-msvc")
 LICENSE_FILE_PATTERN = re.compile(r"^(licen[cs]e|copying|copyright|notice)", re.I)
 RULE = "=" * 78
 

@@ -27,7 +27,7 @@ def diagnostics_for_candidate(
     aspect_repair: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     diagnostics = {
-        "engineVersion": "py-v0.5.0",
+        "engineVersion": "py-v0.5.1",
         "format": str(settings.get("format", "35mm")),
         "target": str(settings.get("target", "inside_image")),
         "maskSafety": mask_safety(settings),

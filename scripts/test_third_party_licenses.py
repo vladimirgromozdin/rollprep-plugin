@@ -113,6 +113,7 @@ def test_render_groups_and_reproduces_texts():
 
 def test_committed_file_is_current():
     module = load_generator()
+    assert "x86_64-pc-windows-msvc" in module.RELEASE_TARGETS
     cargo = module.find_cargo()
     assert COMMITTED.exists(), "THIRD_PARTY_LICENSES missing; run scripts/generate_third_party_licenses.py"
     if cargo is None:

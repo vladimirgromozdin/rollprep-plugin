@@ -10,7 +10,7 @@ this file. Crates whose license does not offer Apache-2.0 have their own
 license files reproduced verbatim in the final section. Full upstream
 license texts are available from each crate's source repository.
 
-Release targets: aarch64-apple-darwin, x86_64-apple-darwin
+Release targets: aarch64-apple-darwin, x86_64-apple-darwin, x86_64-pc-windows-msvc
 Crates: 36
 
 ==============================================================================

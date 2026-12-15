@@ -24,6 +24,7 @@ local function execute(cmd)
     return ok and 0 or status or 1
 end
 local config = Json.decode(assert(read(work .. "/config.json")))
+WIN_ENV = config.windows
 local function directoryRequest(kind, path)
     io.write("DIR ", Json.encode({ kind, path }), "\n")
     io.flush()
@@ -174,7 +175,7 @@ function progress:done() end
 local function exportSession(params)
     mark("render_start")
     local directory = params.exportSettings.LR_export_destinationPathPrefix
-    state.temp = directory:match("^(.*)/incoming$")
+    state.temp = directory:match("^(.*)[/\\]incoming$")
     local returned = config.renditionIds and #config.renditionIds or count
     return { renditions = function(_, opts)
         assert(opts.stopIfCanceled and opts.progressScope == progress)
@@ -220,7 +221,7 @@ local function exportSession(params)
                 local source = input.photos and input.photos[index].path
                 local ext = source and source:match("%.([%w]+)$") or "jpg"
                 -- Simulate source name collisions, including with claimed names.
-                local path = directory .. "/preview-1." .. ext
+                local path = directory .. (WIN_ENV and "\\" or "/") .. "preview-1." .. ext
                 if index == 2 and config.previewPath == "outsideOnly" then
                     return true, work .. "/outside.jpg"
                 end
@@ -429,6 +430,41 @@ local fakes = {
         return status
     end },
 }
+-- Exercise real Windows paths, cmd /c and the extracted EXE. The harness
+-- advances the queued SDK task on the first yield after export.
+if WIN_ENV then
+    local function child(a, b) return a .. "\\" .. b end
+    fakes.LrPathUtils.child = child
+    fakes.LrPathUtils.leafName = function(path) return path:match("([^\\]+)$") end
+    fakes.LrPathUtils.parent = function(path) return path:match("^(.*)\\[^\\]+$") end
+    fakes.LrPathUtils.getStandardFilePath = function(key) return child(work, key) end
+    fakes.LrFileUtils.exists = function(path)
+        if exists(path) then return "file" end
+        if execute('if exist "' .. path .. '\\." (exit /b 0) else (exit /b 1)') == 0 then return "directory" end
+    end
+    fakes.LrFileUtils.createDirectory = function(path)
+        return execute('mkdir "' .. path .. '" 2>nul') == 0
+    end
+    fakes.LrFileUtils.recursiveFiles = function(path)
+        local pipe = assert(openPipe('dir /b /s /a-d "' .. path .. '" 2>nul'))
+        return function()
+            local line = pipe:read("*l")
+            if not line then pipe:close() end
+            return line
+        end
+    end
+    fakes.LrTasks.startAsyncTask = function(fn)
+        assert(not onWake)
+        onWake = fn
+    end
+    fakes.LrTasks.execute = function(command)
+        if command:match("^rmdir ") then return execute(command) end
+        local job = {follow = command:find("--follow", 1, true) ~= nil}
+        state.launches[#state.launches + 1] = job
+        job.status = execute(command)
+        return job.status
+    end
+end
 function import(name) return assert(fakes[name], name) end
 local actual = dofile
 dofile = function(path)
