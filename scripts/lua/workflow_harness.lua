@@ -120,6 +120,7 @@ for i = 1, count do
                     local data = "\255\216\255\192\0\17\8\1\248\2\244\3\1\34\0\2\17\1\3\17\1"
                         .. tostring(j) .. "\255\217"
                     if j == 2 and config.library == "invalid" then data = "broken" end
+                    if config.library == "photo" then data = assert(read(input.photos[j].path)) end
                     thumbnails[j](data)
                 end
             end
@@ -135,6 +136,10 @@ function catalog:batchGetRawMetadata()
     for _, photo in ipairs(photos) do
         rows[photo] = { path = plugin .. "/Info.lua", fileFormat = "RAW", width = 6000,
             height = 4000, isCropped = false, isVirtualCopy = false, editCount = 0 }
+        if config.library == "photo" then
+            -- The generated JPEG is 900 x 620.
+            rows[photo].width, rows[photo].height = 4500, 3100
+        end
     end
     return rows
 end
@@ -504,6 +509,7 @@ workflow.run({}, photos, {
     createReviewCollection = false,
     fastPreviews = config.library ~= nil,
 })
+if WIN_ENV and onWake then sleep(0.01) end -- deferred empty folder removal
 state.lastRun = prefs.lastRun
 if config.captureLog and not config.benchmark and not config.manifest then state.log = read(work .. "/appData/RollPrep/RollPrep.log") end
 state.crops = {}

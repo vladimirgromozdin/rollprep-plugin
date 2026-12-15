@@ -57,6 +57,9 @@ class DistributionTests(unittest.TestCase):
         self.assertLess(workflow.index("scripts/smoke_windows_zip.py"), workflow.index("name: windows-build"))
         self.assertIn("target-feature=+crt-static", workflow)
         self.assertIn("*.exe", (ROOT / ".gitignore").read_text())
+        harness = (ROOT / "scripts/lua/workflow_harness.lua").read_text()
+        self.assertIn('config.library == "photo"', harness)
+        self.assertIn('read(input.photos[j].path)', harness)
         for word in ("pull_request_target", "contents: write", "secrets."):
             self.assertNotIn(word, workflow)
         for action in re.findall(r"uses:\s*(\S+)", workflow):

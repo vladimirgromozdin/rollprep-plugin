@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from package_release import MODULES, PLUGIN_DIR_NAME, WINDOWS_ENGINE, sha256_of, validate_windows
@@ -20,7 +21,7 @@ def workflow(lua, plugin, image, work, count, **options):
     (work / "appData").mkdir()
     config = {
         "windows": True,
-        "input": {"settings": SMOKE_SETTINGS, "photos": [{"path": str(image)}] * count},
+        "input": {"settings": dict(SMOKE_SETTINGS, insetMode="auto"), "photos": [{"path": str(image)}] * count},
         "captureLog": True,
         **options,
     }
@@ -30,7 +31,9 @@ def workflow(lua, plugin, image, work, count, **options):
     assert state.get("log") and "AutoCrop command started" in state["log"], state
     assert state.get("resolvedEngine") == str(plugin / WINDOWS_ENGINE), state
     assert not state["signals"] and len(state["launches"]) == 1, state
-    assert state["launches"][0]["follow"] == (count > 1), state
+    library = bool(options.get("library"))
+    assert state["lastRun"]["source"] == ("library" if library else "export"), state
+    assert state["launches"][0]["follow"] == (count > 1 and not library), state
     if options.get("cancelAt"):
         assert state["lastRun"]["outcome"] == "canceled", state
         assert state["launches"][0]["status"] == 130, state
@@ -41,8 +44,14 @@ def workflow(lua, plugin, image, work, count, **options):
         for crop in state["crops"]:
             assert 0.15 < crop["CropLeft"] < 0.23 and 0.77 < crop["CropRight"] < 0.85, crop
             assert 0.15 < crop["CropTop"] < 0.24 and 0.76 < crop["CropBottom"] < 0.85, crop
-    assert not list((work / "temp").iterdir()), state
-    print(f"PASS {work.name}: {count} scans, {state['lastRun']['outcome']}, temporary files removed")
+    if options.get("debug"):
+        folder = Path(state["temp"])
+        svg = ET.parse(folder / "debug" / "1.svg")
+        link = svg.find("{http://www.w3.org/2000/svg}image").get("href")
+        assert link == (folder / "preview-1.jpg").as_uri(), link
+    else:
+        assert not list((work / "temp").iterdir()), state
+    print(f"PASS {work.name}: {count} scan(s), {state['lastRun']['outcome']}")
 
 
 def smoke(archive):
@@ -73,6 +82,8 @@ def smoke(archive):
         run_engine("Windows x64", [exe, manifest], "rust-v" + plugin_version(root))
         workflow(lua, plugin, photo, work / "single", 1)
         workflow(lua, plugin, photo, work / "batch", 4)
+        workflow(lua, plugin, photo, work / "library previews", 4, library="photo")
+        workflow(lua, plugin, photo, work / "debug #1", 1, debug=True)
         workflow(lua, plugin, photo, work / "cancel and restore", 3, replace=True, cancelAt=2)
         assert sha256_of(photo) == original
     print("PASS Windows ZIP", checksum)

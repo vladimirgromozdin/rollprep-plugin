@@ -41,7 +41,9 @@ local function encodeValue(value)
     elseif valueType == "boolean" then
         return value and "true" or "false"
     elseif valueType == "number" then
-        return tostring(value)
+        -- Lua 5.1 can inherit a decimal comma from the host. JSON always
+        -- uses a decimal point. Never change Lightroom's global locale.
+        return (tostring(value):gsub(",", "."))
     elseif valueType == "string" then
         return escapeString(value)
     elseif valueType == "table" then
@@ -190,6 +192,9 @@ function Parser:parseNumber()
 
     local raw = self.text:sub(start, self.index - 1)
     local value = tonumber(raw)
+    if value == nil and raw:find("%.") then
+        value = tonumber((raw:gsub("%.", ",")))
+    end
     if value == nil then
         self:error("Invalid number")
     end

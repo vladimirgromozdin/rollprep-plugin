@@ -2,6 +2,34 @@ use crate::geometry::{Candidate, NormalizedCrop};
 use anyhow::Result;
 use std::{fs, path::Path};
 
+// Windows canonicalize() returns verbatim paths. Convert drive letters
+// and UNC shares to file URLs before escaping the SVG attribute.
+fn file_url(path: &str, windows: bool) -> String {
+    let path = if windows {
+        let normalized = path.replace('\\', "/");
+        if let Some(share) = normalized.strip_prefix("//?/UNC/") {
+            format!("//{share}")
+        } else if let Some(drive) = normalized.strip_prefix("//?/") {
+            format!("///{drive}")
+        } else if normalized.starts_with("//") {
+            normalized
+        } else {
+            format!("///{normalized}")
+        }
+    } else {
+        format!("//{path}")
+    };
+    let mut url = String::from("file:");
+    for byte in path.bytes() {
+        if byte.is_ascii_alphanumeric() || b"/:-._~".contains(&byte) {
+            url.push(byte as char);
+        } else {
+            url.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    url
+}
+
 /// A rectangle is measured on the image turned by `angle_degrees` about its
 /// centre. Drawn over the unturned image, it is turned back by that angle.
 fn turn(angle_degrees: f64, width: usize, height: usize) -> String {
@@ -30,7 +58,7 @@ pub fn write_debug_overlay(
     fs::create_dir_all(debug_dir)?;
 
     let output = debug_dir.join(format!("{}.svg", safe_filename(photo_id)));
-    let href = format!("file://{}", source_path.canonicalize()?.display());
+    let href = file_url(&source_path.canonicalize()?.to_string_lossy(), cfg!(windows));
 
     let raw_rect = candidate
         .map(|candidate| {
@@ -127,6 +155,18 @@ fn escape_xml(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn preview_link_handles_windows_canonical_paths_and_url_characters() {
+        assert_eq!(
+            file_url(r"\\?\C:\Sam & Lee\Print #1\café%.jpg", true),
+            "file:///C:/Sam%20%26%20Lee/Print%20%231/caf%C3%A9%25.jpg"
+        );
+        assert_eq!(file_url(r"\\?\UNC\files\roll\p.jpg", true), "file://files/roll/p.jpg");
+        assert_eq!(file_url(r"\\files\roll\p.jpg", true), "file://files/roll/p.jpg");
+        assert_eq!(file_url(r"D:\temp\1.jpg", true), "file:///D:/temp/1.jpg");
+        assert_eq!(file_url("/tmp/a\\b#1.jpg", false), "file:///tmp/a%5Cb%231.jpg");
+    }
 
     fn candidate(angle_degrees: f64) -> Candidate {
         Candidate {

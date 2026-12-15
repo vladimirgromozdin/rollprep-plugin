@@ -149,4 +149,23 @@ local _, advice = Copy.problem("launch", 0, true)
 assert(advice:find("Windows") and not advice:find("Mac"))
 assert(Copy.files(work, true):find("File Explorer"))
 assert(not Copy.files(work, nil, work):find("Mac"))
+
+-- Simulate a decimal-comma Windows installation on every CI machine.
+-- Do not change Lightroom's process-wide locale.
+local stringify, parse = tostring, tonumber
+tostring = function(value)
+    if type(value) == "number" then return (stringify(value):gsub("%.", ",")) end
+    return stringify(value)
+end
+tonumber = function(value, base)
+    if type(value) == "string" and not base then
+        if value:find("%.") then return nil end
+        return parse((value:gsub(",", ".")))
+    end
+    return parse(value, base)
+end
+assert(Json.encode({ minConfidence=0.65 }) == '{"minConfidence":0.65}', "manifest must have decimal points")
+assert(Json.decode('{"left":0.173,"angleDegrees":-1.6e-1}').left == 0.173)
+assert(Json.decode('{"angleDegrees":-1.6e-1}').angleDegrees == -0.16)
+tostring, tonumber = stringify, parse
 print("Windows launcher, asynchronous status, cancellation and binary manifest passed")
