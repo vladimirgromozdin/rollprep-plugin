@@ -16,7 +16,7 @@ Crates: 36
 ==============================================================================
 License: Apache-2.0 OR MIT (22 crates)
 ==============================================================================
-  anyhow 1.0.102  https://github.com/dtolnay/anyhow
+  anyhow 1.0.105  https://github.com/dtolnay/anyhow
   bitflags 2.11.1  https://github.com/bitflags/bitflags
   cfg-if 1.0.4  https://github.com/rust-lang/cfg-if
   crc32fast 1.5.0  https://github.com/srijs/rust-crc32fast
@@ -34,9 +34,9 @@ License: Apache-2.0 OR MIT (22 crates)
   quick-error 2.0.1  http://github.com/tailhook/quick-error
   rayon 1.12.0  https://github.com/rayon-rs/rayon
   rayon-core 1.13.0  https://github.com/rayon-rs/rayon
-  serde 1.0.228  https://github.com/serde-rs/serde
-  serde_core 1.0.228  https://github.com/serde-rs/serde
-  serde_json 1.0.149  https://github.com/serde-rs/json
+  serde 1.0.230  https://github.com/serde-rs/serde
+  serde_core 1.0.230  https://github.com/serde-rs/serde
+  serde_json 1.0.157  https://github.com/serde-rs/json
   weezl 0.1.12  https://github.com/image-rs/weezl
 
 ==============================================================================
