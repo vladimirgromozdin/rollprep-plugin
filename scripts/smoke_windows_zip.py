@@ -79,6 +79,9 @@ def smoke(archive):
         }
         exe = plugin / WINDOWS_ENGINE
         validate_windows(exe)
+        # Only the extracted plugin contains the release label in BUILD.txt.
+        for script in ("lua/test_update_check.lua", "lua/test_help.lua"):
+            subprocess.run([lua, SCRIPTS / script, plugin], check=True, timeout=60)
         sample = write_sample(work)
         photo = work / "negative.jpg"
         subprocess.run(["magick", sample, "-quality", "85", photo], check=True)

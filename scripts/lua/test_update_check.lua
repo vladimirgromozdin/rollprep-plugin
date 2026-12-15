@@ -56,6 +56,12 @@ local V = info.VERSION
 local currentString = string.format("%d.%d.%d", V.major, V.minor, V.revision)
 local newerString = string.format("%d.%d.%d", V.major + 1, 0, 0)
 local PAGE = "https://github.com/vladimirgromozdin/rollprep-plugin/releases/tag/"
+-- Source trees and stable ZIPs have no prerelease suffix. A tagged beta
+-- should offer a verified stable release with the same numeric version.
+local buildFile = io.open(pluginPath .. "/BUILD.txt", "r")
+local label = buildFile and buildFile:read("*l") or currentString
+if buildFile then buildFile:close() end
+local preview = label ~= currentString
 
 local failures = 0
 local passed = 0
@@ -94,6 +100,17 @@ local function reset(responder)
     end
 end
 
+local function checkSameVersion(name, props)
+    if preview then
+        check(name .. ": stable available", props.updateAvailable == true)
+        check(name .. ": stable notice", props.updateNotice:find("out of preview", 1, true))
+        check(name .. ": stable URL", props.updateUrl == PAGE .. "v" .. currentString)
+    else
+        check(name .. ": hidden", props.updateAvailable == false)
+        check(name .. ": notice cleared", props.updateNotice == "")
+    end
+end
+
 -- constants ----------------------------------------------------------------
 
 case("Windows checks verify their own archive", function()
@@ -110,6 +127,12 @@ case("Windows checks verify their own archive", function()
     local props = {}
     win.checkNow(props, {})
     check("no Mac copy on Windows", props.updateStatus:find("Windows") and not props.updateAvailable, props.updateStatus)
+    check("installed Windows label", win.currentVersion().preview == (preview and label or nil))
+    local stable = "v" .. currentString
+    local windows = releaseBody(stable, PAGE .. stable):gsub("%-mac%.zip", "-windows-x64.zip")
+    reset(function() return windows, { status = 200 } end)
+    win.checkNow(props, {})
+    checkSameVersion("Windows same version", props)
     WIN_ENV = nil
 end)
 
@@ -247,8 +270,7 @@ case("start fresh cache already current", function()
     }
     UpdateCheck.start(props, prefs)
     check("current cache: no http", #httpCalls == 0)
-    check("current cache: hidden", props.updateAvailable == false)
-    check("current cache: notice cleared", props.updateNotice == "")
+    checkSameVersion("current cache", props)
 end)
 
 -- start: due + newer -------------------------------------------------------
@@ -290,8 +312,7 @@ case("start due same", function()
     local prefs = { updateCheckedAt = os.time() - 2 * 86400 }
     UpdateCheck.start(props, prefs)
     check("same: one request", #httpCalls == 1)
-    check("same: hidden", props.updateAvailable == false)
-    check("same: notice empty", props.updateNotice == "")
+    checkSameVersion("same", props)
     check("same: tag saved", prefs.updateLatestTag == "v" .. currentString)
 end)
 
@@ -411,7 +432,8 @@ case("manual check works even with automatic checks off", function()
         return releaseBody("v" .. currentString, PAGE .. "v" .. currentString), {status = 200}
     end)
     UpdateCheck.checkNow(props, prefs)
-    check("current", not props.updateAvailable and props.updateStatus:find("up to date", 1, true))
+    checkSameVersion("manual", props)
+    check("current", props.updateStatus:find(preview and "out of preview" or "up to date", 1, true))
     reset(function() return nil, {status = 404} end)
     UpdateCheck.checkNow(props, prefs)
     check("no releases or private", props.updateStatus:find("public download", 1, true))
