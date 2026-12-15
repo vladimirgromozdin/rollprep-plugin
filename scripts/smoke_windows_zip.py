@@ -7,6 +7,8 @@ import sys
 import tempfile
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from urllib.parse import urlsplit
+from urllib.request import url2pathname
 
 from package_release import MODULES, PLUGIN_DIR_NAME, WINDOWS_ENGINE, sha256_of, validate_windows
 from release_version import plugin_version
@@ -48,7 +50,12 @@ def workflow(lua, plugin, image, work, count, **options):
         folder = Path(state["temp"])
         svg = ET.parse(folder / "debug" / "1.svg")
         link = svg.find("{http://www.w3.org/2000/svg}image").get("href")
-        assert link == (folder / "preview-1.jpg").as_uri(), link
+        # Windows can address the same directory by a short or long name.
+        # Check that the escaped local URL actually resolves to this preview.
+        target = urlsplit(link)
+        assert target.scheme == "file" and not (target.netloc or target.query or target.fragment), link
+        assert " " not in link and "%23" in link, link
+        assert Path(url2pathname(target.path)).samefile(folder / "preview-1.jpg"), link
     else:
         assert not list((work / "temp").iterdir()), state
     print(f"PASS {work.name}: {count} scan(s), {state['lastRun']['outcome']}")
