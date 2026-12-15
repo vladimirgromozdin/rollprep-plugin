@@ -31,12 +31,12 @@ body:
     id: summary
     attributes:
       label: RollPrep summary (optional)
-      description: In Lightroom Classic open Library → Plug-in Extras → RollPrep Help & Updates. Click inside the summary and press Command+A, then Command+C. Review it before pasting here.
+      description: In Lightroom Classic open Library → Plug-in Extras → RollPrep Help & Updates. Select and copy the summary with Ctrl+A then Ctrl+C on Windows or Command+A then Command+C on Mac. Review it before pasting here.
       render: text
 
   - type: input
     id: setup
     attributes:
       label: Your setup (optional)
-      description: Mac model or chip, macOS, Lightroom Classic version, film format and holder, if you know them.
+      description: Windows or macOS version, processor, Lightroom Classic version, film format and holder, if you know them.
       placeholder: "Apple Silicon, macOS 15, Classic 14, 35mm in a black holder"

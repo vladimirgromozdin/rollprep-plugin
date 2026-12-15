@@ -6,7 +6,8 @@ Open **Library → Plug-in Extras → RollPrep Help & Updates…** even when you
 
 | What you see | Next step |
 | --- | --- |
-| A folder of source files | Download the **Mac ZIP** on [rollprep.com](https://rollprep.com/) or [Releases](https://github.com/vladimirgromozdin/rollprep-plugin/releases/latest). Open it to get one **RollPrep.lrplugin**. |
+| A folder of source files | Download the **Mac** or **Windows x64** ZIP from [rollprep.com](https://rollprep.com/) or [Releases](https://github.com/vladimirgromozdin/rollprep-plugin/releases). Extract it to get one **RollPrep.lrplugin**. |
+| Windows can't start the detector | Check the [Windows steps](install.md#windows-x64-beta). Confirm **Extract All** produced a folder containing `bin\windows-x64\rollprep-engine.exe`. Check the plugin and temporary paths for `%` or `!`. If security software blocked the file, stop and report the warning. Keep protection enabled. |
 | No menu, a disabled plugin or “No script by the name…” | Check the plugin location in **File → Plug-in Manager**. Add the right folder, enable the plugin and restart Lightroom Classic. |
 | “Apple could not verify” or “Finding the frame edges took too long” during approval | Follow the [Mac approval steps](install.md#when-macos-cant-verify-the-helper). Lightroom can time out while you read the prompts. Run the crop again after approval. |
 | A warning about damage or malware, or a checksum mismatch | Stop. Do not approve the file. [Report it privately](../SECURITY.md). |
@@ -28,6 +29,6 @@ If an edit is wrong, stop and check **Edit → Undo**. One run can create severa
 
 ## Logs and diagnostic files
 
-**Show log in Finder** opens the folder containing `RollPrep.log`. If it grows past 1 MiB, a later write rotates it to `RollPrep.log.1`. Logs can include filenames and paths. Review, interrupted or debug runs can retain JPEG previews, manifests, crop outlines and result files. Keep them private.
+**Show log in Finder** or **Show log in File Explorer** opens the folder containing `RollPrep.log`. If it grows past 1 MiB, a later write rotates it to `RollPrep.log.1`. Logs can include filenames and paths. Review, interrupted or debug runs can retain JPEG previews, manifests, crop outlines and result files. Keep them private.
 
 For [bug reports](https://github.com/vladimirgromozdin/rollprep-plugin/issues/new?template=bug_report.yml), say what happened and which setting you used. If a crop is off, describe the affected edge. For a slow roll, include the frame count, time and preview source. You can paste the short summary from Help after reviewing it. Leave out scans and full logs. [Ask a question](https://github.com/vladimirgromozdin/rollprep-plugin/discussions)

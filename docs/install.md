@@ -1,8 +1,21 @@
-# Install RollPrep on your Mac
+# Install RollPrep in Lightroom Classic
+
+## Windows x64 beta
+
+Use an Intel or AMD x64 PC running Lightroom Classic. This build includes an unsigned native helper. Windows on ARM is untested. You don't need to install Python, Rust or any command line tools.
+
+1. Get **[RollPrep-0.5.1-beta.1-windows-x64.zip](https://github.com/vladimirgromozdin/rollprep-plugin/releases/download/v0.5.1-beta.1/RollPrep-0.5.1-beta.1-windows-x64.zip)**. Skip the source code archives. To verify it, open PowerShell in the download folder, run `Get-FileHash .\RollPrep-0.5.1-beta.1-windows-x64.zip -Algorithm SHA256` and compare the value with the [release notes](https://github.com/vladimirgromozdin/rollprep-plugin/releases/tag/v0.5.1-beta.1).
+2. In File Explorer, right-click the ZIP and choose **Extract All**. Move the entire **RollPrep.lrplugin** folder to a permanent local folder such as **Pictures**. Keep the files together. Avoid `%` and `!` in the installation path.
+3. In Lightroom Classic choose **File → Plug-in Manager → Add**. Select the extracted **RollPrep.lrplugin** folder containing **Info.lua**. Look for **RollPrep (beta)** and **Installed and running**. Leave the helper in its **bin** folder.
+4. Choose **Photo → Create Virtual Copy** for an uncropped scan in a test catalog. Select only that copy. Choose **Library → Plug-in Extras → Auto Crop Film Scans…**. Keep **Auto** and **No border**, leave **Replace existing crops** off and click **Crop photo**. In Develop press **R** and check the four edges.
+
+If Windows blocks the helper, keep your security settings in place and stop. Check the source and checksum. [Report an installation problem](support.md) with the warning text and version numbers. Keep paths and logs private.
+
+We'd like to hear about successful runs too. After one copy, try a few together. [Share feedback](https://github.com/vladimirgromozdin/rollprep-plugin/discussions) with your Windows and Lightroom Classic versions, whether the plugin loaded and how the first crop looked.
+
+## Mac
 
 [See the steps with screenshots](https://rollprep.com/install/) or follow them here. The same ZIP works on Apple silicon and Intel. The engine targets macOS 11 or later. You also need a version of Lightroom Classic that supports your Mac.
-
-## Install
 
 1. [Download RollPrep for Mac](https://rollprep.com/RollPrep-0.5.0-mac.zip). On [GitHub Releases](https://github.com/vladimirgromozdin/rollprep-plugin/releases/latest), choose **RollPrep-0.5.0-mac.zip**. The two **Source code** links are for developers.
 2. In Finder, open **Downloads**. Double-click the ZIP if you don't already see **RollPrep.lrplugin**. Move that one item to **Pictures** in your home folder. Leave it there so Lightroom can find it.
@@ -24,10 +37,10 @@ Can't see the button? Run one crop to trigger the warning, dismiss it with **Don
 
 ## Update or roll back
 
-Open **Library → Plug-in Extras → RollPrep Help & Updates… → Check now**. Daily checks are optional. RollPrep won't install anything automatically.
+Open **Library → Plug-in Extras → RollPrep Help & Updates… → Check now**. Daily checks are optional. RollPrep won't install anything automatically. The checker looks for standard releases. Use **View downloads** for Windows betas.
 
 Keep the old plugin until the new one works. In Plug-in Manager, note the current location, remove the entry and quit Lightroom. Move the old **RollPrep.lrplugin** into a separate folder named for its version. Put the new one in Pictures, reopen Lightroom, add it and try one photo. To roll back, remove the new entry and add the saved copy. Restart Lightroom if a menu item is missing.
 
 ## Remove
 
-Select RollPrep in Plug-in Manager and click **Remove**. After quitting Lightroom you can move that plugin folder to the Trash. Existing catalog edits and collections stay in Lightroom. [Troubleshooting and undo](support.md)
+Select RollPrep in Plug-in Manager and click **Remove**. After quitting Lightroom you can delete that plugin folder. Existing catalog edits and collections stay in Lightroom. [Troubleshooting and undo](support.md)

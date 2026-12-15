@@ -1,6 +1,6 @@
 # Build and test
 
-The plugin runs in Lightroom Classic on macOS. The engine and most tests also run on Linux. Tests use synthetic frames and stubbed Lightroom APIs. They don't need a catalog, personal photos or Adobe's SDK files.
+The plugin targets Lightroom Classic on Mac and Windows x64. The full shell suite runs on macOS and Linux. The Windows job tests the engine, adapter and extracted plugin on Windows. Tests use synthetic frames and stubbed Lightroom APIs. They don't need a catalog, personal photos or Adobe's SDK files.
 
 ## Tools
 
@@ -26,7 +26,9 @@ python3 scripts/test_lua_plugin_units.py
 
 On a Mac, run `scripts/build_rust_engine.sh` to install the host's native engine inside the local plugin directory. Use **File → Plug-in Manager → Add** to select **RollPrep.lrplugin** from the checkout. The development copy uses the same plugin identifier as the public release. Note the original path before switching versions. Restart Lightroom after changing menu scripts.
 
-The launcher in each platform folder prefers the native binary. Without one, the checkout can use a slower Python engine. The [distributed ZIP](release.md) contains only the native engines, their launchers, the Lua modules, a build label and license notices.
+Mac launchers can fall back to the Python reference engine. Windows always uses the native executable. On Windows, use the [Windows build instructions](release.md#build-the-windows-zip) and add the extracted plugin. The ZIP includes only the platform's native engines, Mac launchers where applicable, the Lua modules, a build label and license notices.
+
+On Windows, [Windows.lua](../RollPrep.lrplugin/Windows.lua) runs the detector through a separate Lightroom task and waits for its exit code. The workflow can still export, poll or cancel. A per-run marker stops only that invocation. Manifest records use binary writes to preserve LF delimiters across systems. Both platforms use the same v1 JSON and crop logic.
 
 ## How a crop reaches the catalog
 
@@ -37,7 +39,7 @@ The launcher in each platform folder prefers the native binary. Without one, the
 
 ## Check in Lightroom Classic
 
-Use copies in a test catalog. Record the Mac model, macOS, Lightroom version and plugin version.
+Use copies in a test catalog. Record your hardware, operating system, Lightroom version and plugin version.
 
 - Start with one uncropped negative. Check all four edges in Develop with **R** and confirm the original file is unchanged.
 - Try 35mm, 6×6 and a mixed selection. Include a rotated image, a mirrored image and a frame with weak edges. Inspect actual crops as well as the result counts.
